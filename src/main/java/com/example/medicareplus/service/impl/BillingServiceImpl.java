@@ -1,3 +1,4 @@
+//
 //package com.example.medicareplus.service.impl;
 //
 //import com.example.medicareplus.exception.BadRequestException;
@@ -18,21 +19,20 @@
 //        this.billingRepository = billingRepository;
 //    }
 //
+//    // ================= GET BILL BY ID =================
 //    @Override
 //    public Billing getBillById(Long billId) {
 //        return billingRepository.findById(billId)
-//                .orElseThrow(() -> new ResourceNotFoundException("Bill", billId));
+//                .orElseThrow(() -> new ResourceNotFoundException("Bill not found with id: " + billId));
 //    }
 //
-//    @Override
-//    public Billing getBillByAppointmentId(Long appointmentId) {
-//        return billingRepository.findById(appointmentId)
-//                .orElseThrow(() -> new ResourceNotFoundException("Bill not found"));
-//    }
+//    // ================= GET PATIENT BILLS =================
 //    @Override
 //    public List<Billing> getPatientBills(Long patientId) {
 //        return billingRepository.findByPatientId(patientId);
 //    }
+//
+//    // ================= PROCESS PAYMENT =================
 //    @Override
 //    public Billing processPayment(Long billId, String paymentMethod) {
 //
@@ -42,10 +42,26 @@
 //            throw new BadRequestException("Bill already paid");
 //        }
 //
-//        billingRepository.updatePaymentStatus(billId, "PAID", paymentMethod);
+//        billingRepository.updatePaymentStatus(
+//                billId,
+//                "PAID",
+//                paymentMethod
+//        );
 //
 //        return getBillById(billId);
 //    }
+//
+//	@Override
+//	public Billing getBillByAppointmentId(Long appointmentId) {
+//		// TODO Auto-generated method stub
+//		return null;
+//	}
+//
+//	@Override
+//	public List<Billing> getAllBills() {
+//		// TODO Auto-generated method stub
+//		return null;
+//	}
 //}
 package com.example.medicareplus.service.impl;
 
@@ -56,6 +72,7 @@ import com.example.medicareplus.repository.BillingRepository;
 import com.example.medicareplus.service.BillingService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -67,20 +84,48 @@ public class BillingServiceImpl implements BillingService {
         this.billingRepository = billingRepository;
     }
 
-    // ================= GET BILL BY ID =================
     @Override
     public Billing getBillById(Long billId) {
         return billingRepository.findById(billId)
-                .orElseThrow(() -> new ResourceNotFoundException("Bill not found with id: " + billId));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Bill not found with id: " + billId));
     }
 
-    // ================= GET PATIENT BILLS =================
+    @Override
+    public Billing getBillByAppointmentId(Long appointmentId) {
+        return billingRepository.findByAppointmentId(appointmentId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Bill not found for appointment: " + appointmentId));
+    }
+
     @Override
     public List<Billing> getPatientBills(Long patientId) {
         return billingRepository.findByPatientId(patientId);
     }
 
-    // ================= PROCESS PAYMENT =================
+    @Override
+    public List<Billing> getAllBills() {
+        return billingRepository.findAll();
+    }
+
+//    @Override
+//    public Billing processPayment(Long billId, String paymentMethod) {
+//
+//        Billing billing = getBillById(billId);
+//
+//        if ("PAID".equalsIgnoreCase(billing.getPaymentStatus())) {
+//            throw new BadRequestException("Bill already paid");
+//        }
+//
+//        billingRepository.updatePaymentStatus(
+//                billId,
+//                "PAID",
+//                paymentMethod,
+//                LocalDateTime.now()
+//        );
+//
+//        return getBillById(billId);
+//   }
     @Override
     public Billing processPayment(Long billId, String paymentMethod) {
 
@@ -93,21 +138,11 @@ public class BillingServiceImpl implements BillingService {
         billingRepository.updatePaymentStatus(
                 billId,
                 "PAID",
-                paymentMethod
+                paymentMethod,
+                java.time.LocalDateTime.now()
         );
 
         return getBillById(billId);
     }
 
-	@Override
-	public Billing getBillByAppointmentId(Long appointmentId) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public List<Billing> getAllBills() {
-		// TODO Auto-generated method stub
-		return null;
-	}
 }
